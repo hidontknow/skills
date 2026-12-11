@@ -24,10 +24,11 @@ codex plugin add hidontknow-skills@hidontknow
 
 ### Grok（Grok Build CLI）
 
-添加为市场，之后在交互模式里用 `/plugins` 安装，`grok plugin marketplace update` 可刷新：
+添加为市场后安装。Grok 用仓库名给市场命名，所以市场名是 `skills`。也可以在交互模式里用 `/plugins` 安装，`grok plugin marketplace update` 可刷新：
 
 ```bash
 grok plugin marketplace add hidontknow/skills
+grok plugin install hidontknow-skills@skills
 ```
 
 或者直接安装插件目录：
@@ -69,7 +70,7 @@ agy plugin install https://github.com/hidontknow/skills
 gemini skills install https://github.com/hidontknow/skills.git --path plugins/hidontknow-skills/skills
 ```
 
-重新运行即可更新。
+重新运行即可更新。也可以加 `--scope workspace` 装到当前项目，但实测在未信任的目录里 `gemini skills list` 不会列出它，可能要先在 Gemini 里信任该目录。用户级安装（默认）已实测可用。
 
 ### OpenCode、Windsurf 及其他智能体（npx skills）
 
