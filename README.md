@@ -98,6 +98,7 @@ npx skills@latest update --discover                         # 同时装上仓库
 
 | Skill | 说明 |
 | ----- | ---- |
+| [jenkins](plugins/hidontknow-skills/skills/jenkins/SKILL.md) | 用附带的 Jenkins CLI 查任务、构建状态和日志，按授权触发构建、管理任务。需要 Java 17+ 和 `JENKINS_URL`、`JENKINS_USER_ID`、`JENKINS_API_TOKEN` 环境变量；CLI JAR 首次使用时从目标 Jenkins 自动下载 |
 | [new-skill](plugins/hidontknow-skills/skills/new-skill/SKILL.md) | 在本仓库里新建或修改一个 skill：脚手架、description 写法、检查与发版流程 |
 
 ## 仓库结构

@@ -2,12 +2,13 @@
 // Checks the repo is installable everywhere:
 //   - every plugins/hidontknow-skills/skills/<name>/SKILL.md has frontmatter that YAML installers can parse,
 //     with `name` equal to the folder name and a non-empty `description`
-//   - no symlinks in the plugin folder (Codex and Gemini drop them on install)
+//   - no symlinks or files over 1MB in the plugin folder (installs copy it all)
+//   - every relative Markdown link inside the plugin folder points at a file that exists
 //   - every manifest carries the same version as package.json
 //   - README.md links every skill
 // Usage: node scripts/check.mjs
 import { readFileSync, readdirSync, lstatSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { root, pluginDir, pluginRel, skillsDir, skillsRel, marketplaces, versionFiles, NAME_RE, readJson, listSkills } from "./lib.mjs";
 
 const failures = [];
@@ -65,12 +66,29 @@ function parseFrontmatter(text, where) {
   return data;
 }
 
-function findSymlinks(dir) {
+const MAX_FILE_BYTES = 1024 * 1024;
+function checkPluginFiles(dir) {
   for (const entry of readdirSync(dir)) {
     const p = join(dir, entry);
+    const rel = p.slice(root.length + 1).replace(/\\/g, "/");
     const st = lstatSync(p);
-    if (st.isSymbolicLink()) fail(`${p.slice(root.length + 1)}: 不允许符号链接，请放真实文件`);
-    else if (st.isDirectory()) findSymlinks(p);
+    if (st.isSymbolicLink()) fail(`${rel}: 不允许符号链接，请放真实文件`);
+    else if (st.isDirectory()) checkPluginFiles(p);
+    else if (st.size > MAX_FILE_BYTES) {
+      fail(`${rel}: ${(st.size / 1048576).toFixed(1)}MB 超过 1MB，大文件请改为首次使用时下载`);
+    } else if (entry.endsWith(".md")) {
+      checkLinks(p, rel);
+    }
+  }
+}
+
+// Relative links in skill docs resolve against the file's own folder after install.
+function checkLinks(file, rel) {
+  const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "");
+  for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+    if (/^([a-z][a-z0-9+.-]*:|#)/i.test(target)) continue;
+    const path = decodeURIComponent(target.split("#")[0]);
+    if (!existsSync(join(dirname(file), path))) fail(`${rel}: 链接 ${target} 指向的文件不存在`);
   }
 }
 
@@ -97,7 +115,7 @@ for (const name of skills) {
   else if (data.description.length > 1024) fail(`${where}: description 超过 1024 个字符`);
   if (!readme.includes(where)) fail(`README.md: 没有链接到 ${where}`);
 }
-if (existsSync(pluginDir)) findSymlinks(pluginDir);
+if (existsSync(pluginDir)) checkPluginFiles(pluginDir);
 
 // Marketplaces: same checks as cursor/plugins' validate-plugins.mjs.
 // Grok rejects a source that resolves to the marketplace root ("./"), so the

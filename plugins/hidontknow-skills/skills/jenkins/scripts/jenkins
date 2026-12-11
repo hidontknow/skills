@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# POSIX launcher for the Jenkins CLI: Linux, macOS, and Windows Git Bash.
+# The CLI JAR is not bundled. On first use it is downloaded from the target
+# Jenkins itself (/jnlpJars/jenkins-cli.jar), so it matches the server version,
+# and cached outside the skill so plugin updates don't discard it.
+set -euo pipefail
+# Own exit codes stay clear of jenkins-cli.jar (0-7, 16+, 125): 78 = no JENKINS_URL, 69 = CLI JAR download failed.
+
+jenkins_url="${JENKINS_URL:-}"
+jenkins_mode="${JENKINS_CLI_MODE:--webSocket}"
+java_bin="${JENKINS_JAVA:-java}"
+
+if [ -z "$jenkins_url" ]; then
+    echo "error: JENKINS_URL is not set; export the target Jenkins URL first." >&2
+    exit 78
+fi
+
+has_cygpath=false
+command -v cygpath >/dev/null 2>&1 && has_cygpath=true
+
+# Accept Windows-style executable paths in Git Bash as well.
+if $has_cygpath; then
+    java_bin="$(cygpath -u -- "$java_bin")"
+fi
+
+# Git Bash shares %LOCALAPPDATA% with jenkins.ps1 and jenkins.cmd.
+if [ -n "${JENKINS_CLI_JAR:-}" ]; then
+    jar="$JENKINS_CLI_JAR"
+    $has_cygpath && jar="$(cygpath -u -- "$jar")"
+elif $has_cygpath && [ -n "${LOCALAPPDATA:-}" ]; then
+    jar="$(cygpath -u -- "$LOCALAPPDATA")/jenkins-skill/jenkins-cli.jar"
+else
+    jar="${XDG_CACHE_HOME:-$HOME/.cache}/jenkins-skill/jenkins-cli.jar"
+fi
+
+if [ ! -s "$jar" ]; then
+    jar_url="${JENKINS_CLI_JAR_URL:-${jenkins_url%/}/jnlpJars/jenkins-cli.jar}"
+    mkdir -p "$(dirname -- "$jar")"
+    tmp="$jar.download.$$"
+    trap 'rm -f "$tmp"' EXIT
+    echo "jenkins-cli.jar not found; downloading from $jar_url to $jar" >&2
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL -o "$tmp" "$jar_url" || { echo "error: download failed: $jar_url" >&2; exit 69; }
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$tmp" "$jar_url" || { echo "error: download failed: $jar_url" >&2; exit 69; }
+    else
+        echo "error: need curl or wget to download $jar_url, or set JENKINS_CLI_JAR to an existing jenkins-cli.jar" >&2
+        exit 69
+    fi
+    if [ "$(head -c 2 "$tmp")" != "PK" ]; then
+        echo "error: $jar_url did not return a JAR (check JENKINS_URL, proxy, or login page)" >&2
+        exit 69
+    fi
+    mv -f "$tmp" "$jar"
+    trap - EXIT
+fi
+
+exec "$java_bin" -jar "$jar" -s "$jenkins_url" "$jenkins_mode" "$@"

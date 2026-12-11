@@ -9,7 +9,7 @@
     {
       "name": "hidontknow-skills",
       "source": "./plugins/hidontknow-skills",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "hidontknow 的个人 Agent Skills 合集，可装进 Claude Code、Codex、Copilot、Cursor、Grok、Antigravity 等智能体。",
       "category": "productivity",
       "keywords": ["skills", "agent-skills", "personal"]
