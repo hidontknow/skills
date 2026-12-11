@@ -1,0 +1,17 @@
+{
+  "name": "hidontknow-skills",
+  "displayName": "hidontknow skills",
+  "version": "0.1.0",
+  "description": "hidontknow 的个人 Agent Skills 合集。",
+  "author": {
+    "name": "hidontknow"
+  },
+  "homepage": "https://github.com/hidontknow/skills",
+  "repository": "https://github.com/hidontknow/skills",
+  "license": "MIT",
+  "logo": "assets/icon.png",
+  "keywords": ["skills", "agent-skills", "personal"],
+  "category": "productivity",
+  "tags": ["skills", "personal"],
+  "skills": "./skills/"
+}

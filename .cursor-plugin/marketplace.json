@@ -1,0 +1,16 @@
+{
+  "name": "hidontknow",
+  "owner": {
+    "name": "hidontknow"
+  },
+  "metadata": {
+    "description": "hidontknow 的个人 Agent Skills 合集。"
+  },
+  "plugins": [
+    {
+      "name": "hidontknow-skills",
+      "source": "./plugins/hidontknow-skills",
+      "description": "hidontknow 的个人 Agent Skills 合集。"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "hidontknow-skills",
+  "version": "0.1.0",
+  "private": true,
+  "description": "hidontknow 的个人 Agent Skills 合集",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hidontknow/skills"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "version:set": "node scripts/version.mjs",
+    "new": "node scripts/new-skill.mjs",
+    "link": "node scripts/link-skills.mjs"
+  }
+}

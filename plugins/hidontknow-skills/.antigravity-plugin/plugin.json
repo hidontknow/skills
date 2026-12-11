@@ -1,0 +1,16 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hidontknow-skills",
+  "displayName": "hidontknow skills",
+  "version": "0.1.0",
+  "description": "hidontknow 的个人 Agent Skills 合集。",
+  "author": {
+    "name": "hidontknow",
+    "url": "https://github.com/hidontknow"
+  },
+  "homepage": "https://github.com/hidontknow/skills",
+  "repository": "https://github.com/hidontknow/skills",
+  "license": "MIT",
+  "keywords": ["skills", "agent-skills", "personal"],
+  "logo": "assets/icon.png"
+}

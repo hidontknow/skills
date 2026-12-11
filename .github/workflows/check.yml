@@ -1,0 +1,41 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Skills, manifests and versions
+        run: node scripts/check.mjs
+
+      - name: Frontmatter parses with a real YAML parser
+        run: |
+          npm install --no-save --no-package-lock yaml@2
+          node --input-type=module -e '
+            import { readFileSync, readdirSync } from "node:fs";
+            import { parseDocument } from "yaml";
+            const dir = "plugins/hidontknow-skills/skills";
+            let bad = 0;
+            for (const name of readdirSync(dir)) {
+              const text = readFileSync(`${dir}/${name}/SKILL.md`, "utf8");
+              const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+              const doc = parseDocument(m[1], { strict: true, uniqueKeys: true });
+              if (doc.errors.length) { console.error(`${dir}/${name}: ${doc.errors[0].message}`); bad++; }
+            }
+            if (bad) process.exit(1);
+            console.log("All SKILL.md frontmatter parses.");
+          '
